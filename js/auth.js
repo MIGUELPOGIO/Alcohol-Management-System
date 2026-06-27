@@ -2,7 +2,7 @@ const Auth = (() => {
   const SESSION_KEY = "ams_session";
   const USERS_KEY = "ams_users";
   const USERS_VERSION_KEY = "ams_users_version";
-  const USERS_VERSION = 3;
+  const USERS_VERSION = 4;
 
   const ROLES = {
     super_admin: {
@@ -29,10 +29,6 @@ const Auth = (() => {
         "delete_product",
         "manage_profile",
       ],
-    },
-    bartender: {
-      label: "Bartender",
-      permissions: ["view_products", "manage_profile"],
     },
   };
 
@@ -61,19 +57,6 @@ const Auth = (() => {
       jobTitle: "Inventory Manager",
       bio: "Manages stock levels, product catalog, and inventory analytics.",
       joined: "Mar 8, 2024",
-      status: "active",
-    },
-    {
-      id: 3,
-      name: "Jamie Rivera",
-      email: "bartender@ams.com",
-      password: "bartender123",
-      roleKey: "bartender",
-      phone: "+1 (555) 456-7890",
-      department: "Bar Service",
-      jobTitle: "Head Bartender",
-      bio: "Checks stock availability and prepares drinks during service hours.",
-      joined: "Jun 1, 2024",
       status: "active",
     },
   ];

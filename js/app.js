@@ -74,27 +74,6 @@ const ROLE_PROFILES = {
       { label: "Add Product", action: "addProduct", icon: "bi-plus-lg", permission: "create_product" },
     ],
   },
-  bartender: {
-    pageTitle: "Bartender Profile",
-    pageSubtitle: "Bar service access — view stock availability during shifts",
-    icon: "bi-cup-straw",
-    responsibilities: [
-      "Check product availability before and during service",
-      "Monitor low-stock and out-of-stock items",
-      "Look up product categories and ABV levels",
-      "Update personal account settings",
-    ],
-    dashboardSections: [
-      { key: "analytics", label: "Analytics", icon: "bi-bar-chart-line", permission: "view_analytics", desc: "Sales & revenue" },
-      { key: "products", label: "Products", icon: "bi-box-seam", permission: "view_products", desc: "View inventory" },
-      { key: "users", label: "Users", icon: "bi-people", permission: "manage_users", desc: "Staff accounts" },
-      { key: "profile", label: "Profile", icon: "bi-person-circle", permission: "manage_profile", desc: "Your account" },
-    ],
-    quickActions: [
-      { label: "Browse Inventory", section: "products", icon: "bi-box-seam", permission: "view_products" },
-      { label: "Low Stock Items", section: "products", icon: "bi-exclamation-triangle", permission: "view_products", filter: "low-stock" },
-    ],
-  },
 };
 
 function avatarUrl(name) {
@@ -847,7 +826,7 @@ function initProfile(session) {
 function renderProfile(session = Auth.getSession()) {
   if (!session) return;
 
-  const config = ROLE_PROFILES[session.roleKey] || ROLE_PROFILES.bartender;
+  const config = ROLE_PROFILES[session.roleKey] || ROLE_PROFILES.manager;
   const analytics = DataStore.getAnalytics();
   const userRecord = Auth.getUsers().find((u) => u.id === session.id) || session;
   const jobTitle = userRecord.jobTitle || session.jobTitle || Auth.getRoleLabel(session.roleKey);
@@ -897,19 +876,11 @@ function renderProfileStats(session, analytics) {
       <div><div class="profile-stat-value">${analytics.lowStockCount}</div><div class="profile-stat-label">Low Stock</div></div>`;
   }
 
-  if (session.roleKey === "manager") {
-    return `
-      <div><div class="profile-stat-value">${analytics.totalProducts}</div><div class="profile-stat-label">Products</div></div>
-      <div><div class="profile-stat-value">${formatCurrency(analytics.inventoryValue)}</div><div class="profile-stat-label">Inventory Value</div></div>
-      <div><div class="profile-stat-value">${analytics.lowStockCount}</div><div class="profile-stat-label">Low Stock</div></div>
-      <div><div class="profile-stat-value">${analytics.outOfStockCount}</div><div class="profile-stat-label">Out of Stock</div></div>`;
-  }
-
   return `
-    <div><div class="profile-stat-value">${analytics.totalProducts}</div><div class="profile-stat-label">Available SKUs</div></div>
-    <div><div class="profile-stat-value">${analytics.totalStock}</div><div class="profile-stat-label">Total Units</div></div>
-    <div><div class="profile-stat-value">${analytics.lowStockCount}</div><div class="profile-stat-label">Running Low</div></div>
-    <div><div class="profile-stat-value">${analytics.outOfStockCount}</div><div class="profile-stat-label">Unavailable</div></div>`;
+    <div><div class="profile-stat-value">${analytics.totalProducts}</div><div class="profile-stat-label">Products</div></div>
+    <div><div class="profile-stat-value">${formatCurrency(analytics.inventoryValue)}</div><div class="profile-stat-label">Inventory Value</div></div>
+    <div><div class="profile-stat-value">${analytics.lowStockCount}</div><div class="profile-stat-label">Low Stock</div></div>
+    <div><div class="profile-stat-value">${analytics.outOfStockCount}</div><div class="profile-stat-label">Out of Stock</div></div>`;
 }
 
 function renderRoleProfileContent(session, config, bio, analytics) {
@@ -943,17 +914,13 @@ function renderRoleProfileContent(session, config, bio, analytics) {
     .join("");
 
   const miniStats =
-    session.roleKey === "bartender"
+    session.roleKey === "super_admin"
       ? `
-      <div class="col-6"><div class="profile-stat-mini"><div class="profile-stat-mini-value">${analytics.totalProducts}</div><div class="profile-stat-mini-label">Products Listed</div></div></div>
-      <div class="col-6"><div class="profile-stat-mini"><div class="profile-stat-mini-value">${analytics.lowStockCount}</div><div class="profile-stat-mini-label">Need Restock</div></div></div>`
-      : session.roleKey === "manager"
-        ? `
-      <div class="col-6"><div class="profile-stat-mini"><div class="profile-stat-mini-value">${formatCurrency(analytics.avgPrice)}</div><div class="profile-stat-mini-label">Avg Unit Price</div></div></div>
-      <div class="col-6"><div class="profile-stat-mini"><div class="profile-stat-mini-value">${analytics.totalStock}</div><div class="profile-stat-mini-label">Units in Stock</div></div></div>`
-        : `
       <div class="col-6"><div class="profile-stat-mini"><div class="profile-stat-mini-value">${Auth.getUsers().length}</div><div class="profile-stat-mini-label">Total Users</div></div></div>
-      <div class="col-6"><div class="profile-stat-mini"><div class="profile-stat-mini-value">${formatCurrency(analytics.inventoryValue)}</div><div class="profile-stat-mini-label">Total Value</div></div></div>`;
+      <div class="col-6"><div class="profile-stat-mini"><div class="profile-stat-mini-value">${formatCurrency(analytics.inventoryValue)}</div><div class="profile-stat-mini-label">Total Value</div></div></div>`
+      : `
+      <div class="col-6"><div class="profile-stat-mini"><div class="profile-stat-mini-value">${formatCurrency(analytics.avgPrice)}</div><div class="profile-stat-mini-label">Avg Unit Price</div></div></div>
+      <div class="col-6"><div class="profile-stat-mini"><div class="profile-stat-mini-value">${analytics.totalStock}</div><div class="profile-stat-mini-label">Units in Stock</div></div></div>`;
 
   document.getElementById("roleProfileContent").innerHTML = `
     <div class="row g-4 mb-4">

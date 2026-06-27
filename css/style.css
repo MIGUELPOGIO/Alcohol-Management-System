@@ -655,10 +655,6 @@ body {
   background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
 }
 
-.profile-header--bartender {
-  background: linear-gradient(135deg, #059669 0%, #047857 100%);
-}
-
 .profile-avatar-lg {
   width: 96px;
   height: 96px;
@@ -779,7 +775,6 @@ body {
 
 .role-badge.super_admin { background: #fef3c7; color: #92400e; }
 .role-badge.manager { background: #dbeafe; color: #1e40af; }
-.role-badge.bartender { background: #d1fae5; color: #065f46; }
 
 .permission-list {
   list-style: none;
